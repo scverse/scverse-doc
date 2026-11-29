@@ -32,5 +32,5 @@ jobs:
           repository: tmke8/math-core
           path: .upstream/math-core
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
       - run: uv run scripts/sync_upstream.py --website .upstream/website --math-core .upstream/math-core --check
