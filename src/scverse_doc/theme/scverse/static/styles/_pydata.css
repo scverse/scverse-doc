@@ -89,11 +89,15 @@ html:not(:has(.bd-header__inner)) {
         margin: -1rem -1rem 0;
         padding-inline: 1rem;
         /* pydata’s navbar shadow, horizontally shrunk so it only extends downwards */
-        box-shadow: -0.125rem 0.25rem 0.25rem -0.125rem var(--pst-color-shadow);
+        --scverse-header-shadow: -0.125rem 0.25rem 0.25rem -0.125rem
+            var(--pst-color-shadow);
+        box-shadow: var(--scverse-header-shadow);
     }
-    /* Where supported, only once the page is scrolled */
+    /* Where supported, only once the page is scrolled.
+     * The animation adds the shadow, since a non-scrollable page has an inactive timeline (no animation effect). */
     @supports (animation-timeline: scroll()) {
         .bd-header-article {
+            box-shadow: none;
             /* Longhands: given `animation`, lightningcss folds the timeline into it, which browsers reject
              * (https://github.com/parcel-bundler/lightningcss/issues/1369) */
             animation-name: scverse-header-shadow;
@@ -105,8 +109,8 @@ html:not(:has(.bd-header__inner)) {
     }
 }
 @keyframes scverse-header-shadow {
-    from {
-        box-shadow: none;
+    to {
+        box-shadow: var(--scverse-header-shadow);
     }
 }
 /* A filled navbar has pydata’s own sidebar toggles. Its JS only binds the first .primary-toggle/.secondary-toggle,
