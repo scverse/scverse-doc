@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.1](https://github.com/scverse/scverse-doc/compare/v0.6.0...v0.6.1) (2026-12-01)
+
+### Bug Fixes
+
+* remove shadow from unscrolled pages ([#104](https://github.com/scverse/scverse-doc/issues/104)) ([2cad4ae](https://github.com/scverse/scverse-doc/commit/2cad4ae4c561f019f53dac47b8dd9bce9f1ee848))
+
 ## [0.6.0](https://github.com/scverse/scverse-doc/compare/v0.5.3...v0.6.0) (2026-11-24)
 
 ### Features
