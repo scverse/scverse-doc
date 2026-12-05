@@ -92,10 +92,10 @@ If you found a bug, please use the [issue tracker][].
 [issue tracker]: https://github.com/scverse/scverse-doc/issues
 [tests]: https://github.com/scverse/scverse-doc/actions/workflows/test.yaml
 [codecov]: https://codecov.io/gh/scverse/scverse-doc
-[documentation]: https://scverse-doc.readthedocs.io
-[changelog]: https://scverse-doc.readthedocs.io/page/changelog.html
-[api documentation]: https://scverse-doc.readthedocs.io/page/api.html
-[kitchen sink]: https://scverse-doc.readthedocs.io/page/kitchen-sink.html
+[documentation]: https://doc.scverse.org/
+[changelog]: https://doc.scverse.org/page/changelog.html
+[api documentation]: https://doc.scverse.org/page/api.html
+[kitchen sink]: https://doc.scverse.org/page/kitchen-sink.html
 [pypi]: https://pypi.org/project/scverse-doc
 [license]: https://github.com/scverse/scverse-doc/blob/main/LICENSE
 [venv]: https://docs.python.org/3/tutorial/venv.html

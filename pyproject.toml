@@ -39,7 +39,7 @@ optional-dependencies.math-core = [ "math-core" ]
 # `html_theme = "scverse"`, i.e. `scverse_doc.theme`.
 optional-dependencies.theme = [ "pydata-sphinx-theme>=0.23" ]
 # https://docs.pypi.org/project_metadata/#project-urls
-urls.Documentation = "https://scverse-doc.readthedocs.io/"
+urls.Documentation = "https://doc.scverse.org/"
 urls.Homepage = "https://github.com/scverse/scverse-doc"
 urls.Source = "https://github.com/scverse/scverse-doc"
 # Makes `html_theme = "scverse"` resolve after installation.
