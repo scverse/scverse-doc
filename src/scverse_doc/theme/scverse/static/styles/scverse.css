@@ -93,6 +93,10 @@ html {
 
 /* --- Sidebar ------------------------------------------------------------ */
 
+.bd-sidebar-primary {
+    --pst-sidebar-primary-width: 20%;
+}
+
 .sidebar-primary-item {
     /* for visual consistency, make the search field fill the sidebar */
     .search-button-field {
@@ -131,11 +135,25 @@ nav.bd-links p.caption {
     }
 }
 
+/* --- Headings ----------------------------------------------------------- */
+
+/* Break long dotted API paths instead of overflowing the page */
+:is(h1, h2, h3, h4, h5, h6) {
+    overflow-wrap: anywhere;
+}
+
 /* --- Code --------------------------------------------------------------- */
 
 code.literal {
     background-color: var(--scverse-color-code-bg);
     border-radius: calc(var(--scverse-radius) / 2);
+}
+
+/* Inline code and signatures: Sphinx’s basic.css sets nowrap (docutils already splits at spaces),
+   and pydata’s break-word on code doesn’t let the layout shrink */
+span.pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* --- Config values ------------------------------------------------------ */
