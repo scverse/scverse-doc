@@ -2,7 +2,6 @@
 
 ## [0.6.2](https://github.com/scverse/scverse-doc/compare/v0.6.1...v0.6.2) (2026-12-10)
 
-
 ### Bug Fixes
 
 * wider main content ([#108](https://github.com/scverse/scverse-doc/issues/108)) ([48d1d8c](https://github.com/scverse/scverse-doc/commit/48d1d8c91a72760f8f6ebf9b81647543393f3d3d))
