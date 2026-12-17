@@ -15,3 +15,12 @@ page
 
 root-grouped
 ```
+
+```{py:class} example.Widget
+```
+
+```python
+from example import Widget
+item = example.Widget("Widget")
+other = Unknown()
+```

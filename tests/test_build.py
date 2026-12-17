@@ -48,6 +48,25 @@ def minimal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[SphinxTe
 
 
 @needs_full
+def test_highlight_documented_classes(minimal: tuple[SphinxTestApp, str]) -> None:
+    _, html = minimal
+    assert html.count('<span class="nc">Widget</span>') == 2
+    assert '<span class="n">Unknown</span>' in html
+
+
+@needs_full
+def test_highlight_external_classes_in_ipython(minimal: tuple[SphinxTestApp, str], tmp_path: Path) -> None:
+    app, _ = minimal
+    inventory = app.outdir / "objects.inv"
+    root = tmp_path / "docs"
+    root.mkdir()
+    (root / "conf.py").write_text('extensions = ["scverse_doc"]')
+    (root / "index.md").write_text("# Example\n\n```ipython3\nexample.Widget()\n```\n")
+    _, html = build(root, tmp_path / "build", intersphinx_mapping={"example": ("https://example.org/", str(inventory))})
+    assert '<span class="nc">Widget</span>' in html
+
+
+@needs_full
 def test_theme_renders_the_shared_chrome(minimal: tuple[SphinxTestApp, str]) -> None:
     app, html = minimal
     assert app.config.html_theme == "scverse"

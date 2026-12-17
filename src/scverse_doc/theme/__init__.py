@@ -23,9 +23,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
 from docutils import nodes
+from pygments.filters import NameHighlightFilter
+from pygments.token import Name
+from pygments.util import get_list_opt
 from sphinx import addnodes
 from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.environment.adapters.toctree import _resolve_toctree
+from sphinx.ext.intersphinx import InventoryAdapter
 from sphinx.util.typing import ExtensionMetadata
 
 from ..registry import DEFAULT_ACCENT, Package, _build_cache, packages
@@ -33,6 +37,7 @@ from ._bundle import bundle, find_lightningcss
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
+    from sphinx.builders import Builder
     from sphinx.config import Config
 
 
@@ -151,6 +156,23 @@ def _configure(app: Sphinx) -> None:
     config.html_static_path = [*config.html_static_path, str(static_dir)]
     app.add_css_file("scverse-accent.css")
     app.add_js_file("scripts/readthedocs-integration.js", type="module")
+    app.connect("write-started", _highlight_classes)
+
+
+def _highlight_classes(app: Sphinx, builder: Builder) -> None:
+    """Highlight documented classes once Sphinx has read all pages."""
+    names = [name.rsplit(".", 1)[-1] for name, _, kind, *_ in app.env.get_domain("py").get_objects() if kind == "class"]
+    inventory = InventoryAdapter(app.env).main_inventory
+    names.extend(name.rsplit(".", 1)[-1] for name in inventory.get("py:class", {}))
+    if len(names) == 0:
+        return
+
+    highlight = NameHighlightFilter(names=names, tokentype=Name.Class)
+    options = app.config.highlight_options.copy()
+    for lang in ("python", "py", "python3", "py3", "ipython", "ipython3"):
+        opts = options.get(lang, {})
+        options[lang] = {**opts, "filters": [*get_list_opt(opts, "filters", ()), highlight]}
+    app.config.highlight_options = options
 
 
 def _add_ecosystem_context(
