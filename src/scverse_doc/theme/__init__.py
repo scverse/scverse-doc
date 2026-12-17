@@ -23,9 +23,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
 from docutils import nodes
+from pygments.filters import NameHighlightFilter
+from pygments.token import Name
+from pygments.util import get_list_opt
 from sphinx import addnodes
 from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.environment.adapters.toctree import _resolve_toctree
+from sphinx.ext.intersphinx import InventoryAdapter
 from sphinx.util.typing import ExtensionMetadata
 
 from ..registry import DEFAULT_ACCENT, Package, _build_cache, packages
@@ -33,7 +37,9 @@ from ._bundle import bundle, find_lightningcss
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
+    from sphinx.builders import Builder
     from sphinx.config import Config
+    from sphinx.environment import BuildEnvironment
 
 
 class _Toctree(Protocol):
@@ -151,6 +157,45 @@ def _configure(app: Sphinx) -> None:
     config.html_static_path = [*config.html_static_path, str(static_dir)]
     app.add_css_file("scverse-accent.css")
     app.add_js_file("scripts/readthedocs-integration.js", type="module")
+    app.connect("env-updated", _update_class_names)
+    app.connect("write-started", _highlight_classes)
+
+
+_PYTHON_LANGUAGES = ("python", "py", "python3", "py3", "ipython", "ipython3")
+
+
+def _update_class_names(app: Sphinx, env: BuildEnvironment) -> list[str]:
+    """Rewrite examples when a class enters or leaves either inventory."""
+    classes = {name for name, _, kind, *_ in env.get_domain("py").get_objects() if kind == "class"}
+    classes.update(InventoryAdapter(env).main_inventory.get("py:class", {}))
+    # Lowercase classes such as datetime.time collide with common modules and variables.
+    short_names = (name.rsplit(".", 1)[-1] for name in classes)
+    names = {name for name in short_names if name[:1].isupper()}
+    previous = env.__dict__.get("scverse_class_names", names)
+    env.__dict__["scverse_class_names"] = names
+    return sorted(env.found_docs) if names != previous else []
+
+
+def _highlight_classes(app: Sphinx, builder: Builder) -> None:
+    """Install the filter after Sphinx has saved the build environment."""
+    names = app.env.__dict__["scverse_class_names"]
+    if len(names) == 0:
+        return
+
+    highlight = NameHighlightFilter(names=list(names), tokentype=Name.Class)
+    original = app.config.highlight_options
+    options = original.copy()
+    for lang in _PYTHON_LANGUAGES:
+        opts = options.get(lang, {})
+        options[lang] = {**opts, "filters": [*get_list_opt(opts, "filters", ()), highlight]}
+    app.config.highlight_options = options
+
+    # A live Sphinx app can build again with a different set of classes.
+    def restore_options(app: Sphinx, exception: Exception | None) -> None:
+        app.config.highlight_options = original
+        app.disconnect(listener)
+
+    listener = app.connect("build-finished", restore_options)
 
 
 def _add_ecosystem_context(
@@ -265,4 +310,4 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.connect("html-page-context", _add_ecosystem_context)
     app.connect("html-page-context", _add_section_toctree)
 
-    return ExtensionMetadata(parallel_read_safe=True)
+    return ExtensionMetadata(parallel_read_safe=True, env_version=1)

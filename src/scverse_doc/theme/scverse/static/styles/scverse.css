@@ -144,6 +144,20 @@ nav.bd-links p.caption {
 
 /* --- Code --------------------------------------------------------------- */
 
+html[data-theme]
+    :is(
+        .highlight-python,
+        .highlight-py,
+        .highlight-python3,
+        .highlight-py3,
+        .highlight-ipython,
+        .highlight-ipython3
+    )
+    .highlight
+    .nc {
+    color: var(--scverse-color-accent-text);
+}
+
 code.literal {
     background-color: var(--scverse-color-code-bg);
     border-radius: calc(var(--scverse-radius) / 2);
