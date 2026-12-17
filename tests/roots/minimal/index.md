@@ -21,6 +21,7 @@ root-grouped
 
 ```python
 from example import Widget
+
 item = example.Widget("Widget")
 other = Unknown()
 ```
