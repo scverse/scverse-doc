@@ -18,7 +18,6 @@ What identifies a site as scverse depends on the package’s registry entry:
 
 from __future__ import annotations
 
-import re
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
@@ -158,25 +157,11 @@ def _configure(app: Sphinx) -> None:
     config.html_static_path = [*config.html_static_path, str(static_dir)]
     app.add_css_file("scverse-accent.css")
     app.add_js_file("scripts/readthedocs-integration.js", type="module")
-    app.connect("doctree-read", _record_code_names)
     app.connect("env-updated", _update_class_names)
     app.connect("write-started", _highlight_classes)
 
 
 _PYTHON_LANGUAGES = ("python", "py", "python3", "py3", "ipython", "ipython3")
-
-
-def _record_code_names(app: Sphinx, doctree: nodes.document) -> None:
-    """Keep potential class references even before the classes are documented."""
-    names = {
-        word
-        for block in doctree.findall(nodes.literal_block)
-        if block.get("language") in _PYTHON_LANGUAGES
-        for word in re.findall(r"\w+", block.astext())
-        if word[0].isupper()
-    }
-    if len(names) > 0:
-        app.env.metadata[app.env.docname]["scverse_code_names"] = sorted(names)
 
 
 def _update_class_names(app: Sphinx, env: BuildEnvironment) -> list[str]:
@@ -188,10 +173,7 @@ def _update_class_names(app: Sphinx, env: BuildEnvironment) -> list[str]:
     names = {name for name in short_names if name[:1].isupper()}
     previous = env.__dict__.get("scverse_class_names", names)
     env.__dict__["scverse_class_names"] = names
-    changed = names ^ previous
-    if len(changed) == 0:
-        return []
-    return [doc for doc, meta in env.metadata.items() if not changed.isdisjoint(meta.get("scverse_code_names", ()))]
+    return sorted(env.found_docs) if names != previous else []
 
 
 def _highlight_classes(app: Sphinx, builder: Builder) -> None:
@@ -200,7 +182,7 @@ def _highlight_classes(app: Sphinx, builder: Builder) -> None:
     if len(names) == 0:
         return
 
-    highlight = NameHighlightFilter(names=sorted(names), tokentype=Name.Class)
+    highlight = NameHighlightFilter(names=list(names), tokentype=Name.Class)
     original = app.config.highlight_options
     options = original.copy()
     for lang in _PYTHON_LANGUAGES:

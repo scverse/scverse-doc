@@ -80,11 +80,12 @@ def test_incremental_class_highlighting(tmp_path: Path, *, reuse_app: bool) -> N
     root = tmp_path / "docs"
     root.mkdir()
     (root / "conf.py").write_text('extensions = ["scverse_doc"]')
-    (root / "index.md").write_text("# Home\n\n```{toctree}\napi\nexample\n```\n")
+    (root / "index.md").write_text("# Home\n\n```{toctree}\napi\nexample\ninherited\n```\n")
     (root / "example.md").write_text("# Example\n\n```python\nWidget()\n```\n")
+    # Keep the inherited block on a separate page so the explicit block cannot trigger its rewrite.
+    (root / "inherited.rst").write_text("Inherited\n=========\n\n.. highlight:: python\n\nExample::\n\n    Widget()\n")
     out = tmp_path / "build"
     api = root / "api.md"
-    example = out / "html" / "example.html"
 
     app = SphinxTestApp(srcdir=root, builddir=out, confoverrides={"intersphinx_mapping": {}}) if reuse_app else None
     try:
@@ -95,7 +96,8 @@ def test_incremental_class_highlighting(tmp_path: Path, *, reuse_app: bool) -> N
                 build(root, out, freshenv=i == 0)
             else:
                 app.build()
-            assert f'<span class="{token}">Widget</span>' in example.read_text()
+            for page in ("example.html", "inherited.html"):
+                assert f'<span class="{token}">Widget</span>' in (out / "html" / page).read_text()
     finally:
         if app is not None:
             app.cleanup()
