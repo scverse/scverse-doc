@@ -61,9 +61,44 @@ def test_highlight_external_classes_in_ipython(minimal: tuple[SphinxTestApp, str
     root = tmp_path / "docs"
     root.mkdir()
     (root / "conf.py").write_text('extensions = ["scverse_doc"]')
-    (root / "index.md").write_text("# Example\n\n```ipython3\nexample.Widget()\n```\n")
+    (root / "index.md").write_text("# Example\n\n```ipython3\nimport time\n\ntime = 1\nexample.Widget()\n```\n")
     _, html = build(root, tmp_path / "build", intersphinx_mapping={"example": ("https://example.org/", str(inventory))})
     assert '<span class="nc">Widget</span>' in html
+    assert '<span class="nc">time</span>' not in html
+
+
+@needs_full
+def test_highlighting_preserves_user_filters(tmp_path: Path) -> None:
+    _, html = build(ROOTS / "minimal", tmp_path, highlight_options={"python": {"filters": ["codetagify"]}})
+    assert '<span class="cs">TODO</span>' in html
+    assert '<span class="nc">Widget</span>' in html
+
+
+@needs_full
+@pytest.mark.parametrize("reuse_app", [False, True])
+def test_incremental_class_highlighting(tmp_path: Path, *, reuse_app: bool) -> None:
+    root = tmp_path / "docs"
+    root.mkdir()
+    (root / "conf.py").write_text('extensions = ["scverse_doc"]')
+    (root / "index.md").write_text("# Home\n\n```{toctree}\napi\nexample\n```\n")
+    (root / "example.md").write_text("# Example\n\n```python\nWidget()\n```\n")
+    out = tmp_path / "build"
+    api = root / "api.md"
+    example = out / "html" / "example.html"
+
+    app = SphinxTestApp(srcdir=root, builddir=out, confoverrides={"intersphinx_mapping": {}}) if reuse_app else None
+    try:
+        for i, token in enumerate(("n", "nc", "n")):
+            directive = "\n```{py:class} example.Widget\n```\n" if token == "nc" else ""
+            api.write_text(f"# API\n{directive}")
+            if app is None:
+                build(root, out, freshenv=i == 0)
+            else:
+                app.build()
+            assert f'<span class="{token}">Widget</span>' in example.read_text()
+    finally:
+        if app is not None:
+            app.cleanup()
 
 
 @needs_full
