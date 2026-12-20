@@ -18,7 +18,7 @@ jobs:
           private-key: ${{ secrets.PR_CREATOR_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write # also covers release-please’s PR labels
-      - uses: googleapis/release-please-action@v5.0.0
+      - uses: googleapis/release-please-action@v5.0.2
         with:
           token: ${{ steps.app-token.outputs.token }}
           release-type: simple
