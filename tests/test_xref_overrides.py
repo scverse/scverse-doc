@@ -78,6 +78,13 @@ def build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, str, st
 .. autoclass:: qo_mod.Impl
    :members:
 
+.. Documented without autodoc: not importable, and not an attribute.
+.. py:function:: nowhere.f
+.. py:function:: qo_mod.missing
+.. py:attribute:: qo_mod.Public.x
+
+:attr:`qo_mod._Private.x`
+
 .. code:: python
 
    from qo_mod import Impl
@@ -105,6 +112,8 @@ def test_override(build: tuple[str, str, str]) -> None:
     html, _, warnings = build
     assert 'href="#qo_mod.Public"' in html
     assert "_Private" not in warnings
+    # a member of an overridden name
+    assert 'href="#qo_mod.Public.x"' in html
     # the type hint in `Impl.m`’s signature
     assert 'href="#qo_mod.Num"' in html
     assert "qo_impl" not in warnings
