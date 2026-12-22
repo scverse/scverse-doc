@@ -149,6 +149,17 @@ code.literal {
     border-radius: calc(var(--scverse-radius) / 2);
 }
 
+/* sphinx-codeautolink: keep the syntax colour, mark the link with an accent underline.
+   `.highlight a` outranks the extension’s own stylesheet, whichever loads last. */
+.highlight a.sphinx-codeautolink-a {
+    text-decoration: underline dotted var(--scverse-color-accent-decorative);
+    text-underline-offset: 0.2em;
+    &:hover {
+        color: var(--scverse-color-accent-text);
+        text-decoration-style: solid;
+    }
+}
+
 /* Inline code and signatures: Sphinx’s basic.css sets nowrap (docutils already splits at spaces),
    and pydata’s break-word on code doesn’t let the layout shrink */
 span.pre {

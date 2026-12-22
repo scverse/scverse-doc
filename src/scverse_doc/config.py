@@ -63,6 +63,8 @@ class Defaults:
     nb_execution_mode: str = "off"
     nb_output_stderr: str = "remove"
     nb_merge_streams: bool = True
+    # sphinx-codeautolink, if enabled: examples on a page see the imports of earlier ones, like notebook cells.
+    codeautolink_concat_default: bool = True
     # One unreachable host must not stall the build.
     intersphinx_timeout: int = 10
     exclude_patterns: list[str] = field(
