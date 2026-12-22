@@ -2,7 +2,6 @@
 
 ## [0.7.0](https://github.com/scverse/scverse-doc/compare/v0.6.2...v0.7.0) (2026-12-22)
 
-
 ### Features
 
 * configure sphinx-codeautolink ([#115](https://github.com/scverse/scverse-doc/issues/115)) ([467b94a](https://github.com/scverse/scverse-doc/commit/467b94a3fa0ce663b1e6af97ce91ef1573bc0b38))
