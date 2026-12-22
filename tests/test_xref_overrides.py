@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sys
+from importlib.util import find_spec
 from textwrap import dedent
 from types import ModuleType
 from typing import TYPE_CHECKING
@@ -16,6 +17,8 @@ from scverse_doc.xref_overrides import _exec_guarded_imports
 if TYPE_CHECKING:
     from pathlib import Path
 
+HAS_CODEAUTOLINK = find_spec("sphinx_codeautolink") is not None
+
 MODULE = '''\
 from __future__ import annotations
 from typing import TYPE_CHECKING
@@ -23,6 +26,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from fractions import Fraction
     from does_not_exist import Nothing
+
+from qo_impl import Impl, Num  # re-exported: Sphinx knows `qo_impl.Impl`, but not `qo_impl.Num`
 
 
 class _Private:
@@ -36,14 +41,27 @@ def f(a: Fraction, b: _Private) -> None:
     """Use both."""
 '''
 
+IMPL = '''\
+type Num = int | float
+
+
+class Impl:
+    """A class re-exported by ``qo_mod``."""
+
+    def m(self, x: Num) -> None:
+        """A member."""
+'''
+
 
 @pytest.fixture
 def build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, str, str]:
     """Build a page documenting :data:`MODULE`, and return its HTML, status, and warnings."""
     (tmp_path / "qo_mod.py").write_text(MODULE)
+    (tmp_path / "qo_impl.py").write_text(IMPL)
     (tmp_path / "conf.py").write_text(
-        dedent("""\
-        extensions = ["scverse_doc.xref_overrides"]
+        f"EXTRA = {['sphinx_codeautolink'] if HAS_CODEAUTOLINK else []}\n"
+        + dedent("""\
+        extensions = ["scverse_doc.xref_overrides", *EXTRA]
         nitpicky = True
         xref_overrides = {
             "qo_mod._Private": "qo_mod.Public",
@@ -56,6 +74,14 @@ def build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[str, str, st
         """\
 .. autoclass:: qo_mod.Public
 .. autofunction:: qo_mod.f
+.. autotype:: qo_mod.Num
+.. autoclass:: qo_mod.Impl
+   :members:
+
+.. code:: python
+
+   from qo_mod import Impl
+   Impl().m()
 
 .. _label:
 Section
@@ -66,6 +92,7 @@ Section
     )
     monkeypatch.syspath_prepend(tmp_path)
     monkeypatch.delitem(sys.modules, "qo_mod", raising=False)
+    monkeypatch.delitem(sys.modules, "qo_impl", raising=False)
     app = SphinxTestApp("html", srcdir=tmp_path)
     try:
         app.build()
@@ -78,6 +105,11 @@ def test_override(build: tuple[str, str, str]) -> None:
     html, _, warnings = build
     assert 'href="#qo_mod.Public"' in html
     assert "_Private" not in warnings
+    # the type hint in `Impl.m`’s signature
+    assert 'href="#qo_mod.Num"' in html
+    assert "qo_impl" not in warnings
+    if HAS_CODEAUTOLINK:  # `m` resolves to `qo_impl.Impl.m`, which only the map knows
+        assert '<a class="sphinx-codeautolink-a" href="index.html#qo_mod.Impl.m"' in html
 
 
 def test_override_role(build: tuple[str, str, str]) -> None:
